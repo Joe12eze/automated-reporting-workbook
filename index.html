@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Automated Reporting Workbook</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Canvas Particles -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Main Container -->
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">N</div>
+                <div class="brand-name">NEXUS<span>// WORKBOOK</span></div>
+            </div>
+            
+            <!-- Workbook Sheet Selector Tabs -->
+            <div class="sheet-tabs-list">
+                <div class="tab-list-header">WORKBOOK SHEETS</div>
+                <button class="sheet-tab active" data-sheet="summary">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Executive Summary</span>
+                </button>
+                <button class="sheet-tab" data-sheet="ledger">
+                    <i data-lucide="table-2"></i>
+                    <span>Financial Ledger</span>
+                </button>
+                <button class="sheet-tab" data-sheet="builder">
+                    <i data-lucide="file-cog"></i>
+                    <span>Report Compiler</span>
+                </button>
+            </div>
+
+            <!-- Help Tips Widget -->
+            <div class="sidebar-widget">
+                <div class="widget-header">
+                    <i data-lucide="help-circle" class="text-neon-cyan"></i>
+                    <span>Spreadsheet Help</span>
+                </div>
+                <p class="widget-desc">In the <strong>Financial Ledger</strong> tab, you can click on any numbers to edit them directly. All formulas and totals will recalculate instantly.</p>
+            </div>
+
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <div class="status-text">
+                    <div class="status-title">Workbook Synced</div>
+                    <div class="status-desc">Active // SQL Connected</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-greet">
+                    <h1 id="active-sheet-title">Executive Summary</h1>
+                    <p id="active-sheet-desc">High-level financial summaries and operational health indicators.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="date-badge">
+                        <i data-lucide="calendar"></i>
+                        <span id="current-date">27 Jun 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Sheet 1: Executive Summary -->
+            <div class="sheet-section" id="sheet-summary">
+                <div class="dashboard-grid">
+                    <!-- KPI Cards -->
+                    <div class="kpi-card card-neon-blue">
+                        <div class="kpi-header">
+                            <span class="kpi-title">GROSS REVENUE (YTD)</span>
+                            <div class="kpi-icon-box"><i data-lucide="dollar-sign"></i></div>
+                        </div>
+                        <div class="kpi-value-container">
+                            <span class="kpi-currency">$</span>
+                            <span class="kpi-value" id="kpi-gross">146,800</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-subtext">Sum of financial ledger</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card card-neon-rose">
+                        <div class="kpi-header">
+                            <span class="kpi-title">OPERATING COSTS (YTD)</span>
+                            <div class="kpi-icon-box"><i data-lucide="trending-up"></i></div>
+                        </div>
+                        <div class="kpi-value-container">
+                            <span class="kpi-currency">$</span>
+                            <span class="kpi-value" id="kpi-costs">43,200</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-subtext">Marketing + Stack + Headcount</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card card-neon-emerald">
+                        <div class="kpi-header">
+                            <span class="kpi-title">NET MARGIN (YTD)</span>
+                            <div class="kpi-icon-box"><i data-lucide="pie-chart"></i></div>
+                        </div>
+                        <div class="kpi-value-container">
+                            <span class="kpi-currency">$</span>
+                            <span class="kpi-value" id="kpi-margin">103,600</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-subtext">Operating net margin</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card card-neon-violet radial-kpi">
+                        <div class="radial-container">
+                            <svg class="radial-svg" viewBox="0 0 100 100">
+                                <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="radial-progress" cx="50" cy="50" r="40" id="margin-progress-circle"></circle>
+                            </svg>
+                            <div class="radial-inner">
+                                <span id="margin-percentage">70.5%</span>
+                                <span class="radial-label">Net %</span>
+                            </div>
+                        </div>
+                        <div class="radial-text">
+                            <span class="kpi-title">EFFICIENCY RATIO</span>
+                            <span class="target-details"><strong id="ratio-text">70.5%</strong> net yield</span>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="dashboard-card col-span-3 chart-card-large">
+                        <div class="card-header">
+                            <h3>Ledger Trends (Gross vs Costs)</h3>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="ledger-trend-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card recent-logs-card">
+                        <div class="card-header">
+                            <div class="title-with-icon">
+                                <i data-lucide="history" class="text-neon-cyan"></i>
+                                <h3>Audit Registry</h3>
+                            </div>
+                        </div>
+                        <div class="audit-logs-body" id="audit-logs">
+                            <div class="audit-log">
+                                <span class="log-time">[11:14:09]</span>
+                                <span class="log-text info">Workbook loaded successfully from SQL node.</span>
+                            </div>
+                            <div class="audit-log">
+                                <span class="log-time">[11:14:10]</span>
+                                <span class="log-text success">Recalculated YTD totals from ledger data.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sheet 2: Financial Ledger (Spreadsheet Grid) -->
+            <div class="sheet-section" id="sheet-ledger" style="display: none;">
+                <div class="dashboard-card spreadsheet-card">
+                    <div class="spreadsheet-header">
+                        <div class="spreadsheet-meta">
+                            <i data-lucide="table-2" class="text-neon-cyan"></i>
+                            <span>NEXUS_FINANCIAL_LEDGER.XLSX</span>
+                        </div>
+                        <div class="spreadsheet-actions">
+                            <button id="add-row-btn" class="btn btn-neon-cyan btn-sm">
+                                <i data-lucide="plus"></i>
+                                <span>Add Row</span>
+                            </button>
+                            <button id="export-csv-btn" class="btn btn-sm">
+                                <i data-lucide="download"></i>
+                                <span>Export CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="spreadsheet-scroll-wrap">
+                        <table class="spreadsheet-grid">
+                            <thead>
+                                <tr>
+                                    <th class="cell-idx"></th>
+                                    <th>Month</th>
+                                    <th>Gross Revenue ($)</th>
+                                    <th>Marketing Spend ($)</th>
+                                    <th>Tech Stack Costs ($)</th>
+                                    <th>Headcount Payroll ($)</th>
+                                    <th>Net Margin ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledger-tbody">
+                                <!-- Populated dynamically by app.js -->
+                            </tbody>
+                            <tfoot>
+                                <!-- SUM Formulas calculated automatically -->
+                                <tr class="formula-row">
+                                    <td class="cell-idx">F</td>
+                                    <td>YTD TOTAL (SUM)</td>
+                                    <td id="sum-gross" class="text-right">$0</td>
+                                    <td id="sum-marketing" class="text-right">$0</td>
+                                    <td id="sum-tech" class="text-right">$0</td>
+                                    <td id="sum-payroll" class="text-right">$0</td>
+                                    <td id="sum-margin" class="text-right">$0</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sheet 3: Report Compiler -->
+            <div class="sheet-section" id="sheet-builder" style="display: none;">
+                <div class="dashboard-grid">
+                    <!-- Compiler parameters form -->
+                    <div class="dashboard-card col-span-2 compiler-settings-card">
+                        <div class="card-header">
+                            <div class="title-with-icon">
+                                <i data-lucide="file-cog" class="text-neon-violet"></i>
+                                <h3>Automated Report Compiler</h3>
+                            </div>
+                        </div>
+                        <form id="compiler-form" class="compiler-form">
+                            <div class="form-group">
+                                <label for="comp-period">Compilation Date Range</label>
+                                <select id="comp-period" class="select-input select-full">
+                                    <option value="6m">Last 6 Months (YTD)</option>
+                                    <option value="3m">Last Quarter (Q2)</option>
+                                    <option value="12m">Full Fiscal Year (FY26)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Sheets to Include in Report</label>
+                                <div class="checkbox-group">
+                                    <label class="check-label">
+                                        <input type="checkbox" id="check-summary" checked>
+                                        <span>Executive Financial Summary</span>
+                                    </label>
+                                    <label class="check-label">
+                                        <input type="checkbox" id="check-ledger" checked>
+                                        <span>Ledger Transaction Audits</span>
+                                    </label>
+                                    <label class="check-label">
+                                        <input type="checkbox" id="check-forecasts" checked>
+                                        <span>Operating Performance Projections</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="comp-format">Target Format</label>
+                                    <select id="comp-format" class="select-input select-full">
+                                        <option value="PDF">Adobe PDF (.pdf)</option>
+                                        <option value="Excel">Excel Sheet (.xlsx)</option>
+                                        <option value="CSV">Flat CSV Data (.csv)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="comp-template">Report Template</label>
+                                    <select id="comp-template" class="select-input select-full">
+                                        <option value="cyber">Cyberpunk Dark theme</option>
+                                        <option value="corporate">Classic Light theme</option>
+                                        <option value="compact">Minimal Executive</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="compile-btn" class="btn btn-primary btn-full">
+                                <i data-lucide="play-circle"></i>
+                                <span>Compile & Export Report</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Compile logs output console -->
+                    <div class="dashboard-card col-span-2 compiler-logs-card">
+                        <div class="card-header">
+                            <div class="title-with-icon">
+                                <i data-lucide="terminal" class="text-neon-gold"></i>
+                                <h3>Compiler Log Console</h3>
+                            </div>
+                        </div>
+                        <div class="console-body" id="compiler-console-logs">
+                            <div class="console-log">
+                                <span class="log-time">[11:14:09]</span>
+                                <span class="log-text system">Compiler Engine initialized. Ready to compile reports.</span>
+                            </div>
+                        </div>
+                        <div class="compilation-progress-bar-container" style="display: none;" id="progress-container">
+                            <div class="progress-bar-labels">
+                                <span id="progress-status-text">Ready</span>
+                                <span id="progress-percent-val">0%</span>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" id="compiler-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Generated Report Preview Modal -->
+    <div class="modal-overlay" id="report-modal-overlay"></div>
+    <div class="report-modal" id="report-modal">
+        <div class="modal-header">
+            <h3>Generated Financial Report Preview</h3>
+            <button class="close-modal-btn" id="close-modal-btn">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <div class="report-preview-canvas" id="pdf-report-view">
+            <!-- Populated dynamically via compilation scripts -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn" id="modal-close-btn">Close Preview</button>
+            <button class="btn btn-primary" id="download-report-btn">
+                <i data-lucide="download"></i>
+                <span>Download Report</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
